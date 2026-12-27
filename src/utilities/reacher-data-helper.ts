@@ -22,7 +22,7 @@ export const getSeason = (seasonNum: number) => {
 
   return {
     ...season,
-    totalDeaths: deathsData.length,
+    totalDeaths: deaths.length,
     totalKills: kills.length,
     totalReacherKills: kills.filter((kill) => kill.killer === "Jack Reacher")
       .length,
