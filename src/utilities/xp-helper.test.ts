@@ -34,21 +34,19 @@ describe("headshot bonus", () => {
 });
 
 describe("Reacher's XP", () => {
-  it("includes 5 headshots in the breakdown", () => {
-    const stats = getXPStats({});
+  // Season 1 is complete, so these figures don't change as kills are added.
+  const seasonOne = deathsData.filter((death) => death.season === 1);
 
-    expect(stats.env).toContainEqual({
-      tag: "headshot",
-      count: 5,
-      singleXP: 100,
-      totalXP: 500,
+  it("includes 5 headshots in Season 1", () => {
+    // 5 headshots at 100 XP, plus one night kill at 20 XP
+    expect(getTotalXP({ deathData: seasonOne })).toMatchObject({
+      envXP: 520,
+      totalXP: 3615,
     });
-    expect(stats.envXP).toBe(520);
-    expect(stats.totalXP).toBe(3615);
   });
 
   it("is the same in the total and the breakdown", () => {
-    const { totalXP, coreXP, envXP, comboXP, styleXP } = getXPStats({});
+    const { env, totalXP, coreXP, envXP, comboXP, styleXP } = getXPStats({});
 
     expect(getTotalXP({ deathData: deathsData })).toEqual({
       totalXP,
@@ -57,6 +55,7 @@ describe("Reacher's XP", () => {
       comboXP,
       styleXP,
     });
+    expect(env.reduce((sum, mod) => sum + mod.totalXP, 0)).toBe(envXP);
   });
 });
 
@@ -71,9 +70,5 @@ describe("getLevel", () => {
     [3600, 9],
   ])("%i XP is level %i", (totalXP, level) => {
     expect(getLevel(totalXP)).toBe(level);
-  });
-
-  it("puts Reacher at level 9", () => {
-    expect(getLevel(getXPStats({}).totalXP)).toBe(9);
   });
 });

@@ -174,6 +174,39 @@ export const getEpisodes = (seasonNum: number, episodeNum?: number) => {
 };
 
 // --------------------------------------------------------------
+// EPISODE KILLSTREAK
+// --------------------------------------------------------------
+// Consecutive episodes with a Reacher kill. An episode that isn't logged yet
+// (null) ends the streak, because we don't know what happened in it.
+
+export const getLongestKillStreak = (killsByEpisode: (number | null)[]) => {
+  let longest = 0;
+  let current = 0;
+
+  for (const kills of killsByEpisode) {
+    current = kills ? current + 1 : 0;
+    longest = Math.max(longest, current);
+  }
+
+  return longest;
+};
+
+const getReacherKillsByEpisode = () =>
+  [...episodesData]
+    .sort((a, b) => a.season - b.season || a.episode - b.episode)
+    .map((episode) =>
+      episode.killsLogged
+        ? deathsData.filter(
+            (death) =>
+              death.isKilled &&
+              death.killer === "Jack Reacher" &&
+              death.season === episode.season &&
+              death.episode === episode.episode,
+          ).length
+        : null,
+    );
+
+// --------------------------------------------------------------
 // REACHER CAREER STATS DATA
 // --------------------------------------------------------------
 export const getReacherStats = () => {
@@ -224,17 +257,7 @@ export const getReacherStats = () => {
     })
     .sort((a, b) => a.season - b.season || a.episode - b.episode);
 
-  let longestKillStreak = 0;
-  let currentStreak = 0;
-
-  totalRKPerEpisode.forEach((episode) => {
-    if (episode.kills > 0) {
-      currentStreak += 1;
-      longestKillStreak = Math.max(longestKillStreak, currentStreak);
-    } else {
-      currentStreak = 0;
-    }
-  });
+  const longestKillStreak = getLongestKillStreak(getReacherKillsByEpisode());
 
   const weapons = Object.entries(
     deathsData.reduce((acc: Record<string, number>, death) => {

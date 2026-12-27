@@ -1,44 +1,53 @@
 import { describe, expect, it } from "vitest";
 
+import episodesData from "~/data/episodes-flat-data.json";
 import {
   getLoggingNote,
+  getLongestKillStreak,
   getReacherKills,
   getReacherStats,
   getSeason,
 } from "~/utilities/reacher-data-helper";
 
+// Season 1 is complete, so its figures are pinned. Figures that change as
+// seasons are logged are compared with the data instead.
+
 describe("getSeason", () => {
   it("counts only that season's deaths", () => {
-    expect(getSeason(1)?.totalDeaths).toBe(64);
-    expect(getSeason(2)?.totalDeaths).toBe(0);
-    expect(getSeason(3)?.totalDeaths).toBe(0);
+    expect(getSeason(1)).toMatchObject({
+      totalDeaths: 64,
+      totalKills: 56,
+      totalReacherKills: 21,
+    });
   });
 });
 
 describe("getReacherStats", () => {
-  it("counts only Reacher's own confirmed kills", () => {
-    const stats = getReacherStats();
-
-    expect(stats.totalRK).toBe(21);
-    expect(stats.totalKills).toBe(56);
-    expect(stats.totalDeaths).toBe(64);
-  });
+  const logged = episodesData.filter((episode) => episode.killsLogged);
 
   it("reports per-episode figures for logged episodes only", () => {
     const stats = getReacherStats();
 
-    expect(stats.totalEpisodes).toBe(24);
-    expect(stats.loggedEpisodes).toBe(8);
-    expect(stats.totalRKPerEpisode).toHaveLength(8);
-    expect(stats.totalRKPerEpisode.filter((ep) => ep.kills > 0)).toHaveLength(
-      5,
-    );
+    expect(stats.totalEpisodes).toBe(episodesData.length);
+    expect(stats.loggedEpisodes).toBe(logged.length);
+    expect(
+      stats.totalRKPerEpisode.map(({ season, episode }) => [season, episode]),
+    ).toEqual(logged.map(({ season, episode }) => [season, episode]));
+  });
+
+  it("adds up to Reacher's total", () => {
+    const stats = getReacherStats();
+    const sum = stats.totalRKPerEpisode.reduce((n, ep) => n + ep.kills, 0);
+
+    expect(sum).toBe(stats.totalRK);
   });
 });
 
 describe("getReacherKills", () => {
   it("charts logged episodes, including those without a Reacher kill", () => {
-    expect(getReacherKills().map(({ key, kills }) => [key, kills])).toEqual([
+    const seasonOne = getReacherKills().filter((ep) => ep.season === 1);
+
+    expect(seasonOne.map(({ key, kills }) => [key, kills])).toEqual([
       ["1-1", 0],
       ["1-2", 0],
       ["1-3", 2],
@@ -51,6 +60,17 @@ describe("getReacherKills", () => {
   });
 });
 
+describe("getLongestKillStreak", () => {
+  it("counts consecutive episodes with kills", () => {
+    expect(getLongestKillStreak([0, 0, 2, 4, 0, 1, 4, 10])).toBe(3);
+    expect(getLongestKillStreak([])).toBe(0);
+  });
+
+  it("doesn't carry a streak across episodes that aren't logged", () => {
+    expect(getLongestKillStreak([1, 4, 10, null, null, 3, 2])).toBe(3);
+  });
+});
+
 describe("getLoggingNote", () => {
   // Two episodes per season: "all", "some" or "none" of them logged.
   const seasons = (...logged: ("all" | "some" | "none")[]) =>
@@ -59,8 +79,8 @@ describe("getLoggingNote", () => {
       { season: index + 1, killsLogged: amount === "all" },
     ]);
 
-  it("describes today's data", () => {
-    expect(getLoggingNote()).toBe(
+  it("handles one logged season and several unlogged ones", () => {
+    expect(getLoggingNote(seasons("all", "none", "none"))).toBe(
       "Season 1 only. Seasons 2 and 3 aren't logged yet.",
     );
   });
