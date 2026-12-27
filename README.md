@@ -16,10 +16,21 @@ The project will continue to grow as I add new kills from Seasons 2 and 3, along
 
 
 ## Stack
-- Next.js
-- React
+- Next.js 16
+- React 19
 - Tailwind CSS 4
 - TypeScript
+
+## Running it locally
+Needs Node 20.9 or later.
+
+```bash
+npm ci
+cp .env.example .env
+npm run dev
+```
+
+Run `npm run check` before committing. Working with a coding agent? Start with [AGENTS.md](AGENTS.md).
 
 ## Disclaimer
 Unofficial fan project for educational purposes.
