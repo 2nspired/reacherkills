@@ -4,12 +4,13 @@ Fan site that logs every on-screen kill in the Prime Video series _Reacher_. One
 
 ## Commands
 
-| Task | Command |
-| --- | --- |
-| First-time setup | `npm ci && cp .env.example .env` |
-| Dev server | `npm run dev` |
-| Verify a change | `npm run check` |
-| Production build | `npm run build` |
+| Task                                 | Command                          |
+| ------------------------------------ | -------------------------------- |
+| First-time setup                     | `npm ci && cp .env.example .env` |
+| Dev server                           | `npm run dev`                    |
+| Verify a change (lint, types, tests) | `npm run check`                  |
+| Check kill data only                 | `npm test`                       |
+| Production build                     | `npm run build`                  |
 
 - The app won't start or build without `.env`. The placeholders in `.env.example` are enough for local work.
 - `npm run check` must pass before every commit. Run `npm run build` too when you change dependencies, config or routes.
@@ -17,16 +18,29 @@ Fan site that logs every on-screen kill in the Prime Video series _Reacher_. One
 
 ## Layout
 
-| Path | What's there |
-| --- | --- |
-| `src/data/*-flat-data.json` | Source of truth for seasons, episodes and deaths |
-| `src/data/xp-config.json` | XP values for methods, modifiers, combos and styles |
-| `src/utilities/reacher-data-helper.ts` | All stats. Components call these instead of reading JSON |
-| `src/utilities/xp-helper.ts` | XP scoring |
-| `src/app/(main)/page.tsx` | The live page |
-| `src/app/(main)/_components/` | Page sections; charts are in `stats/` |
-| `src/app/experiments/` | Scratch page. It's publicly reachable, so nothing private goes here |
-| `src/components/ui/` | shadcn components. `chart.tsx` is kept as generated and isn't linted |
+| Path                                   | What's there                                                         |
+| -------------------------------------- | -------------------------------------------------------------------- |
+| `src/data/*-flat-data.json`            | Source of truth for seasons, episodes and deaths                     |
+| `src/data/schema.ts`                   | Allowed fields and values for that data                              |
+| `src/data/xp-config.json`              | XP values for methods, modifiers, combos and styles                  |
+| `src/utilities/reacher-data-helper.ts` | All stats. Components call these instead of reading JSON             |
+| `src/utilities/xp-helper.ts`           | XP scoring                                                           |
+| `src/app/(main)/page.tsx`              | The live page                                                        |
+| `src/app/(main)/_components/`          | Page sections; charts are in `stats/`                                |
+| `src/app/experiments/`                 | Scratch page. It's publicly reachable, so nothing private goes here  |
+| `src/components/ui/`                   | shadcn components. `chart.tsx` is kept as generated and isn't linted |
+
+## Logging kills
+
+Each death is one object in `src/data/deaths-flat-data.json`. `src/data/schema.ts` defines the allowed fields and values, and `npm test` checks every row and names the one that's wrong.
+
+- **Only log what a source or a viewing confirms.** Use `null` or `"unknown"` for anything you can't confirm. Never guess a timecode, method or killer.
+- Credit Reacher with exactly `"killer": "Jack Reacher"`. Shared kills don't count towards his total.
+- `isKilled: false` is for deaths that happened before the show or weren't killings. They don't count as kills.
+- `timecode` is `MM:SS` or `H:MM:SS` from the start of the Prime Video episode.
+- A gunshot to the head is `"method": "shot"` with `"head"` in `methodLocation`. The headshot bonus is worked out from that, so there is no `headshot` method.
+- For a new method, weapon or location, add it to `schema.ts`. If Reacher uses the method, give it an XP value in `xp-config.json` too.
+- When every kill in an episode is in, set `"killsLogged": true` on that episode in `episodes-flat-data.json`. Until then the site says the season isn't logged yet, rather than showing zero kills.
 
 ## Conventions
 
