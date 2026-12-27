@@ -25,6 +25,23 @@ type DeathEntry = {
 
 const deaths = deathDataRaw;
 
+// A gunshot to the head earns the "headshot" mod without the row listing it.
+const getEnvMods = (kill: DeathEntry) => {
+  const isHeadshot =
+    kill.method === "shot" && kill.methodLocation.includes("head");
+
+  return isHeadshot && !kill.envMods.includes("headshot")
+    ? [...kill.envMods, "headshot"]
+    : kill.envMods;
+};
+
+// --------------------------------------------------
+// LEVEL
+// --------------------------------------------------
+
+export const getLevel = (totalXP: number): number =>
+  Math.max(1, Math.floor(totalXP / xpConfig.xpPerLevel));
+
 // --------------------------------------------------
 // XP STATS - Total XP - no breakdown
 // --------------------------------------------------
@@ -48,7 +65,7 @@ export const getTotalXP = ({
   }, 0);
 
   const envXP = kills.reduce((acc: number, kill) => {
-    kill.envMods.forEach((mod) => {
+    getEnvMods(kill).forEach((mod) => {
       const xp = xpConfig.envMods.find((entry) => entry.tag === mod)?.xp ?? 0;
       acc += Number(xp);
     });
@@ -141,7 +158,7 @@ export const getXPStats = ({ name = "Jack Reacher" }: { name?: string }) => {
   const envTags: string[] = [];
 
   const envXP = kills.reduce((acc: number, kill) => {
-    kill.envMods.forEach((mod) => {
+    getEnvMods(kill).forEach((mod) => {
       envTags.push(
         xpConfig.envMods.find((entry) => entry.tag === mod)?.tag ?? "",
       );
@@ -155,7 +172,7 @@ export const getXPStats = ({ name = "Jack Reacher" }: { name?: string }) => {
     .filter((cfg) => envTags.some((tag) => tag === cfg.tag))
     .map(({ tag, xp }) => {
       const count = kills.reduce((acc: number, kill) => {
-        const modCount = kill.envMods.filter((mod) => mod === tag).length;
+        const modCount = getEnvMods(kill).filter((mod) => mod === tag).length;
         return acc + modCount;
       }, 0);
       return {

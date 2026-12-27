@@ -1,16 +1,21 @@
 import Image from "next/image";
-import { getReacherStats } from "~/utilities/reacher-data-helper";
+import {
+  getLoggingNote,
+  getReacherStats,
+} from "~/utilities/reacher-data-helper";
 import { RKLineChart } from "~/app/(main)/_components/stats/RKLineChart";
 import { MethodsRadarChart } from "~/app/(main)/_components/stats/MethodsRadarChart";
 import ExpandContainer from "~/app/(main)/_components/ExpandContainer";
 
-import { getXPStats } from "~/utilities/xp-helper";
+import { getLevel, getXPStats } from "~/utilities/xp-helper";
 
 const CareerStats = () => {
   const reacherStats = getReacherStats();
+  const loggingNote = getLoggingNote();
   const xpStats = getXPStats({
     name: "Jack Reacher",
   });
+  const level = getLevel(xpStats.totalXP);
 
   return (
     <div className="flex w-full max-w-7xl flex-col">
@@ -39,7 +44,7 @@ const CareerStats = () => {
               Ex Military Police
             </div>
             <div className="font-bebas text-4xl tracking-wide lg:text-6xl">
-              LEVEL 9
+              {`LEVEL ${level}`}
             </div>
           </div>
         </div>
@@ -71,7 +76,7 @@ const CareerStats = () => {
                 Ex Military Police
               </div>
               <div className="font-bebas text-2xl tracking-wide lg:text-6xl">
-                LEVEL 9
+                {`LEVEL ${level}`}
               </div>
             </div>
           </div>
@@ -182,7 +187,7 @@ const CareerStats = () => {
               value={`${
                 reacherStats.totalRKPerEpisode.filter((ep) => ep.kills > 0)
                   .length
-              } / ${reacherStats.totalEpisodes}`}
+              } / ${reacherStats.loggedEpisodes}`}
             />
             <SmallStat
               className="flex w-1/2 flex-row items-end justify-end"
@@ -219,8 +224,15 @@ const CareerStats = () => {
       </div>
 
       <div className="bg-zinc-800">
-        <div className="font-bebas bg-zinc-900 p-4 text-2xl tracking-wide md:text-4xl lg:p-6">
-          Kills Over Episodes
+        <div className="bg-zinc-900 p-4 lg:p-6">
+          <div className="font-bebas text-2xl tracking-wide md:text-4xl">
+            Kills Over Episodes
+          </div>
+          {loggingNote && (
+            <div className="text-xs text-zinc-400 md:text-sm">
+              {loggingNote}
+            </div>
+          )}
         </div>
         <RKLineChart />
       </div>
