@@ -2,6 +2,7 @@ import Image from "next/image";
 import {
   getLoggingNote,
   getReacherStats,
+  getSourceNote,
 } from "~/utilities/reacher-data-helper";
 import { RKLineChart } from "~/app/(main)/_components/stats/RKLineChart";
 import { MethodsRadarChart } from "~/app/(main)/_components/stats/MethodsRadarChart";
@@ -11,7 +12,9 @@ import { getLevel, getXPStats } from "~/utilities/xp-helper";
 
 const CareerStats = () => {
   const reacherStats = getReacherStats();
-  const loggingNote = getLoggingNote();
+  const dataNote = [getLoggingNote(), getSourceNote()]
+    .filter(Boolean)
+    .join(" ");
   const xpStats = getXPStats({
     name: "Jack Reacher",
   });
@@ -228,10 +231,8 @@ const CareerStats = () => {
           <div className="font-bebas text-2xl tracking-wide md:text-4xl">
             Kills Over Episodes
           </div>
-          {loggingNote && (
-            <div className="text-xs text-zinc-400 md:text-sm">
-              {loggingNote}
-            </div>
+          {dataNote && (
+            <div className="text-xs text-zinc-400 md:text-sm">{dataNote}</div>
           )}
         </div>
         <RKLineChart />
@@ -351,7 +352,7 @@ const XPBreakdown = ({
           )}
         </div>
       </div>
-      <div className="font-sometype w-1/3 text-right text-2xl font-semibold tracking-tight text-orange-300/70 md:text-2xl">
+      <div className="font-sometype w-1/3 text-right text-2xl font-semibold tracking-tight whitespace-nowrap text-orange-300/70 md:text-2xl">
         {`+ ${value} XP`}
       </div>
     </div>

@@ -13,13 +13,17 @@ import {
   CardTitle,
 } from "~/components/ui/card";
 import Image from "next/image";
-import { getReacherStats } from "~/utilities/reacher-data-helper";
+import {
+  getReacherStats,
+  getSourceNote,
+} from "~/utilities/reacher-data-helper";
 import MethodsPieChart from "./_components/stats/MethodsPieChart";
 import { WeaponsBarChartMixed } from "./_components/stats/WeaponsBarChartMixed";
 import Footer from "~/app/(main)/_components/Footer";
 
 export default function MainPage() {
   const reacherStats = getReacherStats();
+  const sourceNote = getSourceNote();
 
   return (
     <main className="relative flex min-h-screen min-w-screen flex-col text-zinc-100">
@@ -123,6 +127,11 @@ export default function MainPage() {
                     <div className="font-sometype text-center text-[10rem]">
                       {reacherStats.totalRK}
                     </div>
+                    {sourceNote && (
+                      <div className="text-center text-xs text-zinc-400">
+                        {sourceNote}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
                 <Card className="gap-0 border-0">
