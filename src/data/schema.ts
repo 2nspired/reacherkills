@@ -1,0 +1,107 @@
+import { z } from "zod";
+
+import xpConfig from "~/data/xp-config.json";
+
+// --------------------------------------------------------------
+// DATA SCHEMAS
+// --------------------------------------------------------------
+// The shape of every row in the *-flat-data.json files, checked by
+// data.test.ts. To use a new method, weapon, etc., add it here first.
+
+const tagsOf = (entries: { tag: string }[]) =>
+  entries.map((entry) => entry.tag) as [string, ...string[]];
+
+// MM:SS or H:MM:SS. Only the leading part may be a single digit.
+const timecodePattern = /^(\d{1,2}|\d:[0-5]\d):[0-5]\d$/;
+
+const releaseDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, "Expected YYYY-MM-DD");
+const link = z.string().startsWith("https://");
+const seasonNumber = z.number().int().positive();
+const episodeNumber = z.number().int().positive();
+
+export const deathSchema = z.strictObject({
+  season: seasonNumber,
+  episode: episodeNumber,
+  name: z.string().min(1),
+  alias: z.string().min(1).nullable(),
+  sex: z.enum(["male", "female", "unknown"]),
+  isNight: z.boolean().nullable(),
+  killer: z.string().min(1),
+  affiliation: z.string().min(1).nullable(),
+  timecode: z
+    .string()
+    .regex(timecodePattern, "Expected MM:SS or H:MM:SS")
+    .nullable(),
+  // A gunshot to the head is "shot" with "head" in methodLocation. There is
+  // no "headshot" method; the bonus for it is derived in xp-helper.ts.
+  method: z.enum([
+    "accident",
+    "blunt force",
+    "burned",
+    "cancer",
+    "crushed",
+    "cut",
+    "drown",
+    "exploded",
+    "shot",
+    "snapped",
+    "stabbed",
+    "strangled",
+    "throat slit",
+    "tortured",
+    "unknown",
+  ]),
+  methodCount: z.union([z.number().int().positive(), z.literal("unknown")]),
+  methodLocation: z.array(
+    z.enum(["abdomen", "back", "body", "chest", "head", "neck", "throat"]),
+  ),
+  weapon: z.enum([
+    "bomb",
+    "cane",
+    "car",
+    "fire",
+    "foot",
+    "gun",
+    "hydraulics",
+    "knife",
+    "knife, gun",
+    "none",
+    "tie",
+    "unknown",
+  ]),
+  noise: z.enum(["silent", "audible", "loud", "unknown"]),
+  envMods: z.array(z.enum(tagsOf(xpConfig.envMods))),
+  isKilled: z.boolean(),
+  witnessKill: z.boolean(),
+  notes: z.string().min(1).nullable(),
+  style: z.enum(tagsOf(xpConfig.executionStyles)).nullable(),
+});
+
+export const episodeSchema = z.strictObject({
+  season: seasonNumber,
+  episode: episodeNumber,
+  episodeName: z.string().min(1),
+  primeSummary: z.string().min(1),
+  summary: z.string().min(1),
+  releaseDate,
+  episodeLength: z.number().positive(),
+  // Whether this episode's kills have been entered in deaths-flat-data.json.
+  // Explicit because a logged episode can have no Reacher kills.
+  killsLogged: z.boolean(),
+  epsiodeLink: link,
+});
+
+export const seasonSchema = z.strictObject({
+  season: seasonNumber,
+  primeSummary: z.string().min(1),
+  shortSummary: z.string().min(1),
+  releaseDate,
+  episodeCount: z.number().int().positive(),
+  episodeLink: link,
+});
+
+export type Death = z.infer<typeof deathSchema>;
+export type Episode = z.infer<typeof episodeSchema>;
+export type Season = z.infer<typeof seasonSchema>;
