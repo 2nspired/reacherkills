@@ -1,6 +1,11 @@
 import seasonsData from "~/data/seasons-flat-data.json";
 import episodesData from "~/data/episodes-flat-data.json";
 import deathsData from "~/data/deaths-flat-data.json";
+import { type Episode } from "~/data/schema";
+
+// Episodes whose kills have been entered. The rest have no deaths in the data,
+// which must not be mistaken for an episode without kills.
+const loggedEpisodes = episodesData.filter((episode) => episode.killsLogged);
 
 // --------------------------------------------------------------
 
@@ -201,7 +206,7 @@ export const getReacherStats = () => {
     })
     .sort((a, b) => a.season - b.season);
 
-  const totalRKPerEpisode = episodesData
+  const totalRKPerEpisode = loggedEpisodes
     .map((episode) => {
       const kills = deathsData.filter(
         (death) =>
@@ -248,6 +253,7 @@ export const getReacherStats = () => {
     totalKills,
     totalSeasons,
     totalEpisodes,
+    loggedEpisodes: loggedEpisodes.length,
     totalDuration,
     totalRK,
     totalRKPerEpisode,
@@ -315,7 +321,7 @@ export const getReacherWeapons = () => {
 // --------------------------------------------------------------
 
 export const getReacherKills = () => {
-  const episodes = episodesData
+  const episodes = loggedEpisodes
     .map((episode) => ({
       season: episode.season,
       episode: episode.episode,
@@ -330,4 +336,50 @@ export const getReacherKills = () => {
     }))
     .sort((a, b) => a.season - b.season || a.episode - b.episode);
   return episodes;
+};
+
+// --------------------------------------------------------------
+// LOGGING NOTE
+// --------------------------------------------------------------
+// Says which seasons the kill stats cover, or null once they cover everything
+
+const listSeasons = (seasons: number[]) =>
+  `${seasons.length > 1 ? "Seasons" : "Season"} ${new Intl.ListFormat("en").format(seasons.map(String))}`;
+
+export const getLoggingNote = (
+  episodes: Pick<Episode, "season" | "killsLogged">[] = episodesData,
+): string | null => {
+  if (episodes.every((episode) => episode.killsLogged)) return null;
+  if (!episodes.some((episode) => episode.killsLogged)) {
+    return "No kills logged yet.";
+  }
+
+  const complete: number[] = [];
+  const partial: number[] = [];
+  const missing: number[] = [];
+
+  const seasons = [...new Set(episodes.map((episode) => episode.season))];
+  seasons
+    .sort((a, b) => a - b)
+    .forEach((season) => {
+      const rows = episodes.filter((episode) => episode.season === season);
+      if (rows.every((episode) => episode.killsLogged)) complete.push(season);
+      else if (rows.some((episode) => episode.killsLogged))
+        partial.push(season);
+      else missing.push(season);
+    });
+
+  const covered: string[] = [];
+  if (complete.length > 0) covered.push(listSeasons(complete));
+  if (partial.length > 0) {
+    const part = partial.length > 1 ? "parts" : "part";
+    covered.push(`${part} of ${listSeasons(partial)}`);
+  }
+
+  const sentence = `${covered.join(" and ")} only.`;
+  const note = sentence.charAt(0).toUpperCase() + sentence.slice(1);
+  if (missing.length === 0) return note;
+
+  const verb = missing.length > 1 ? "aren't" : "isn't";
+  return `${note} ${listSeasons(missing)} ${verb} logged yet.`;
 };
