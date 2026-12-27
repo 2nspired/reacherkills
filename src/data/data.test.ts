@@ -138,6 +138,16 @@ describe("kills are plausible", () => {
     );
   });
 
+  it("episodes can't be verified before they're logged", () => {
+    expectNoProblems(
+      episodesData.flatMap((episode, index) =>
+        episode.killsVerified && !episode.killsLogged
+          ? [`${episodeLabel(index)}: killsVerified is true, killsLogged false`]
+          : [],
+      ),
+    );
+  });
+
   it("episodes that aren't logged yet have no deaths", () => {
     expectNoProblems(
       deathsData.flatMap((death, index) =>

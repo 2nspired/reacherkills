@@ -91,6 +91,7 @@ describe("episodeSchema and seasonSchema", () => {
     releaseDate: "2023-12-14",
     episodeLength: 56,
     killsLogged: false,
+    killsVerified: false,
     epsiodeLink: "https://www.amazon.com/",
   };
 

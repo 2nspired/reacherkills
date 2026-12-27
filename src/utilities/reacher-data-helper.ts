@@ -261,7 +261,11 @@ export const getReacherStats = () => {
 
   const weapons = Object.entries(
     deathsData.reduce((acc: Record<string, number>, death) => {
-      if (death.weapon && death.isKilled && death.killer === "Jack Reacher") {
+      if (
+        death.weapon !== "unknown" &&
+        death.isKilled &&
+        death.killer === "Jack Reacher"
+      ) {
         acc[death.weapon] = (acc[death.weapon] ?? 0) + 1;
       }
       return acc;
@@ -326,7 +330,12 @@ export const getReacherMethods = () => {
 export const getReacherWeapons = () => {
   const weapons = Object.entries(
     deathsData
-      .filter((death) => death.isKilled && death.killer === "Jack Reacher")
+      .filter(
+        (death) =>
+          death.isKilled &&
+          death.killer === "Jack Reacher" &&
+          death.weapon !== "unknown",
+      )
       .map((death) => death.weapon)
       .reduce((acc: Record<string, number>, weapon) => {
         acc[weapon] = (acc[weapon] ?? 0) + 1;
@@ -405,4 +414,27 @@ export const getLoggingNote = (
 
   const verb = missing.length > 1 ? "aren't" : "isn't";
   return `${note} ${listSeasons(missing)} ${verb} logged yet.`;
+};
+
+// --------------------------------------------------------------
+// SOURCE NOTE
+// --------------------------------------------------------------
+// Says which seasons have kills nobody has checked by watching yet, or null
+
+export const getSourceNote = (
+  episodes: Pick<
+    Episode,
+    "season" | "killsLogged" | "killsVerified"
+  >[] = episodesData,
+): string | null => {
+  const unchecked = [
+    ...new Set(
+      episodes
+        .filter((episode) => episode.killsLogged && !episode.killsVerified)
+        .map((episode) => episode.season),
+    ),
+  ].sort((a, b) => a - b);
+
+  if (unchecked.length === 0) return null;
+  return `${listSeasons(unchecked)} logged from fan wikis. Not yet checked against the show.`;
 };

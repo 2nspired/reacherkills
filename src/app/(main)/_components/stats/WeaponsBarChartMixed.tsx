@@ -9,35 +9,22 @@ import {
   ChartTooltipContent,
 } from "~/components/ui/chart";
 import { getReacherWeapons } from "~/utilities/reacher-data-helper";
+
+const barColors = [
+  "hsl(var(--accent))",
+  "hsl(var(--chart-2))",
+  "hsl(var(--chart-3))",
+  "hsl(var(--chart-4))",
+  "hsl(var(--chart-5))",
+];
+
 const weaponsConfig = {
-  gun: {
-    label: "Gun",
-    color: "hsl(var(--accent))",
-  },
-  knife: {
-    label: "Knife",
-    color: "hsl(var(--chart-2))",
-  },
-  tie: {
-    label: "Tie",
-    color: "hsl(var(--chart-3))",
-  },
-  foot: {
-    label: "Foot",
-    color: "hsl(var(--chart-4))",
-  },
-  car: {
-    label: "Car",
-    color: "hsl(var(--chart-5))",
-  },
+  kills: { label: "Kills" },
 } satisfies ChartConfig;
 
 const weaponsData = getReacherWeapons()
-  .slice(0, 5)
-  .map((weapon) => ({
-    ...weapon,
-    fill: weaponsConfig[weapon.weapon as keyof typeof weaponsConfig]?.color,
-  }));
+  .slice(0, barColors.length)
+  .map((weapon, index) => ({ ...weapon, fill: barColors[index] }));
 
 export function WeaponsBarChartMixed() {
   return (
@@ -53,11 +40,12 @@ export function WeaponsBarChartMixed() {
         <YAxis
           dataKey="weapon"
           type="category"
+          width={80}
           tickLine={false}
           tickMargin={10}
           axisLine={false}
-          tickFormatter={(value) =>
-            weaponsConfig[value as keyof typeof weaponsConfig]?.label
+          tickFormatter={(value: string) =>
+            value.charAt(0).toUpperCase() + value.slice(1)
           }
         />
         <XAxis dataKey="kills" type="number" hide />

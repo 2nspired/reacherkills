@@ -9,7 +9,7 @@
   },
   {
     "season": 2,
-    "primeSummary": "When members of Reacher\u2019s old military unit start turning up dead, Reacher has just one thing on his mind\u2014revenge.",
+    "primeSummary": "When members of Reacher’s old military unit start turning up dead, Reacher has just one thing on his mind—revenge.",
     "shortSummary": "Reacher hunts revenge for fallen comrades.",
     "releaseDate": "2023-12-14",
     "episodeCount": 8,
@@ -22,5 +22,13 @@
     "releaseDate": "2025-02-19",
     "episodeCount": 8,
     "episodeLink": "https://www.amazon.com/gp/video/detail/B0DNRCQ7S2/"
+  },
+  {
+    "season": 4,
+    "primeSummary": "A stranger's death on a Philadelphia train pulls Reacher into the hunt for a missing USB drive, and into a conspiracy of powerful officials, a buried atrocity and a chemical weapon.",
+    "shortSummary": "One bad train ride. Philadelphia pays for it.",
+    "releaseDate": "2026-08-12",
+    "episodeCount": 8,
+    "episodeLink": null
   }
 ]

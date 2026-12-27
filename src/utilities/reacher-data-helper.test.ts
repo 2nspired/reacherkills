@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 
 import episodesData from "~/data/episodes-flat-data.json";
@@ -6,7 +8,9 @@ import {
   getLongestKillStreak,
   getReacherKills,
   getReacherStats,
+  getReacherWeapons,
   getSeason,
+  getSourceNote,
 } from "~/utilities/reacher-data-helper";
 
 // Season 1 is complete, so its figures are pinned. Figures that change as
@@ -120,5 +124,49 @@ describe("getLoggingNote", () => {
     expect(getLoggingNote(seasons("none", "none"))).toBe(
       "No kills logged yet.",
     );
+  });
+});
+
+describe("getSourceNote", () => {
+  const episode = (
+    season: number,
+    killsLogged: boolean,
+    killsVerified: boolean,
+  ) => ({ season, killsLogged, killsVerified });
+
+  it("names seasons with kills nobody has checked by watching", () => {
+    expect(
+      getSourceNote([
+        episode(1, true, true),
+        episode(2, true, false),
+        episode(3, true, true),
+        episode(3, true, false),
+      ]),
+    ).toBe(
+      "Seasons 2 and 3 logged from fan wikis. Not yet checked against the show.",
+    );
+  });
+
+  it("ignores unlogged episodes and is null once everything is checked", () => {
+    expect(
+      getSourceNote([episode(1, true, true), episode(2, false, false)]),
+    ).toBeNull();
+  });
+});
+
+describe("weapon rankings", () => {
+  it("leave out kills with an unknown weapon", () => {
+    const names = [...getReacherWeapons(), ...getReacherStats().weapons].map(
+      ({ weapon }) => weapon,
+    );
+    expect(names).not.toContain("unknown");
+  });
+
+  it("have an icon for the two weapons shown in the loadout", () => {
+    getReacherStats()
+      .weapons.slice(0, 2)
+      .forEach(({ weapon }) => {
+        expect(existsSync(`public/icons/${weapon}.png`), weapon).toBe(true);
+      });
   });
 });

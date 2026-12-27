@@ -10,7 +10,11 @@
     { "method": "blunt force", "xp": 70 },
     { "method": "exploded", "xp": 120 },
     { "method": "burned", "xp": 130 },
-    { "method": "crushed", "xp": 130 }
+    { "method": "crushed", "xp": 130 },
+    { "method": "fell", "xp": 120 },
+    { "method": "suffocated", "xp": 110 },
+    { "method": "poisoned", "xp": 90 },
+    { "method": "unknown", "xp": 50 }
   ],
   "envMods": [
     { "tag": "headshot", "xp": 100 },

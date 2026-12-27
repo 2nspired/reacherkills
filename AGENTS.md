@@ -41,6 +41,8 @@ Each death is one object in `src/data/deaths-flat-data.json`. `src/data/schema.t
 - A gunshot to the head is `"method": "shot"` with `"head"` in `methodLocation`. The headshot bonus is worked out from that, so there is no `headshot` method.
 - For a new method, weapon or location, add it to `schema.ts`. If Reacher uses the method, give it an XP value in `xp-config.json` too.
 - When every kill in an episode is in, set `"killsLogged": true` on that episode in `episodes-flat-data.json`. Until then the site says the season isn't logged yet, rather than showing zero kills.
+- `killsVerified` means someone watched the episode, confirmed its kills and filled in timecodes. Only set it to `true` when the person doing that says so. While it's `false`, the site says those kills come from fan wikis.
+- Season 1 was logged by watching. Seasons 2 to 4 were drafted from two fan wikis, which agree on who killed whom far more often than on where someone was hit. Record a hit location from a wiki only when both give it.
 
 ## Conventions
 

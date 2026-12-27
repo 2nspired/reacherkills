@@ -43,7 +43,7 @@ export function MethodsRadarChart({
         config={chartConfig}
         className="mx-auto aspect-square max-h-[500px] text-base"
       >
-        <RadarChart data={methodsData[selected].slice(0, 6)}>
+        <RadarChart data={methodsData[selected].slice(0, 6)} outerRadius="62%">
           <ChartTooltip
             cursor={false}
             content={<ChartTooltipContent className="text-black" />}
