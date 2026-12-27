@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import deathsData from "~/data/deaths-flat-data.json";
-import { getTotalXP, getXPStats } from "~/utilities/xp-helper";
+import { getLevel, getTotalXP, getXPStats } from "~/utilities/xp-helper";
 
 const headshotKill = {
   ...deathsData.find((death) => death.killer === "Jack Reacher")!,
@@ -57,5 +57,23 @@ describe("Reacher's XP", () => {
       comboXP,
       styleXP,
     });
+  });
+});
+
+describe("getLevel", () => {
+  it.each([
+    [0, 1],
+    [399, 1],
+    [400, 1],
+    [799, 1],
+    [800, 2],
+    [3599, 8],
+    [3600, 9],
+  ])("%i XP is level %i", (totalXP, level) => {
+    expect(getLevel(totalXP)).toBe(level);
+  });
+
+  it("puts Reacher at level 9", () => {
+    expect(getLevel(getXPStats({}).totalXP)).toBe(9);
   });
 });

@@ -7,7 +7,7 @@ import { RKLineChart } from "~/app/(main)/_components/stats/RKLineChart";
 import { MethodsRadarChart } from "~/app/(main)/_components/stats/MethodsRadarChart";
 import ExpandContainer from "~/app/(main)/_components/ExpandContainer";
 
-import { getXPStats } from "~/utilities/xp-helper";
+import { getLevel, getXPStats } from "~/utilities/xp-helper";
 
 const CareerStats = () => {
   const reacherStats = getReacherStats();
@@ -15,6 +15,7 @@ const CareerStats = () => {
   const xpStats = getXPStats({
     name: "Jack Reacher",
   });
+  const level = getLevel(xpStats.totalXP);
 
   return (
     <div className="flex w-full max-w-7xl flex-col">
@@ -43,7 +44,7 @@ const CareerStats = () => {
               Ex Military Police
             </div>
             <div className="font-bebas text-4xl tracking-wide lg:text-6xl">
-              LEVEL 9
+              {`LEVEL ${level}`}
             </div>
           </div>
         </div>
@@ -75,7 +76,7 @@ const CareerStats = () => {
                 Ex Military Police
               </div>
               <div className="font-bebas text-2xl tracking-wide lg:text-6xl">
-                LEVEL 9
+                {`LEVEL ${level}`}
               </div>
             </div>
           </div>

@@ -36,6 +36,13 @@ const getEnvMods = (kill: DeathEntry) => {
 };
 
 // --------------------------------------------------
+// LEVEL
+// --------------------------------------------------
+
+export const getLevel = (totalXP: number): number =>
+  Math.max(1, Math.floor(totalXP / xpConfig.xpPerLevel));
+
+// --------------------------------------------------
 // XP STATS - Total XP - no breakdown
 // --------------------------------------------------
 

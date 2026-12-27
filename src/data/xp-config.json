@@ -1,4 +1,5 @@
 {
+  "xpPerLevel": 400,
   "coreMethods": [
     { "method": "shot", "xp": 50 },
     { "method": "headshot", "xp": 100 },
